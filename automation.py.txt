@@ -1,0 +1,186 @@
+
+
+from PyPDF2 import PdfReader, PdfWriter
+from PIL import Image
+from pathlib import Path
+import re
+from collections import Counter
+
+# PDF related tasks
+
+def merge_pdfs():
+    files = input("Enter PDF files (with space separated): ").split()
+    output = input("Enter output file name (example: merged.pdf): ")
+
+    writer = PdfWriter()
+    for file in files:
+        reader = PdfReader(file)
+        for page in reader.pages:
+            writer.add_page(page)
+
+    with open(output, "wb") as f:
+        writer.write(f)
+
+    print(" PDFs merged successfully!")
+
+
+def split_pdf():
+    file = input("Enter PDF file name: ")
+    start = int(input("Start of the page: "))
+    end = int(input("End of the page: "))
+
+    reader = PdfReader(file)
+    writer = PdfWriter()
+
+    for i in range(start - 1, end):   #single its 0 indexed
+        writer.add_page(reader.pages[i])
+
+    output = f"split_{start}_{end}.pdf"
+    with open(output, "wb") as f:
+        writer.write(f)
+
+    print(" PDF split successfully!")
+
+
+def extract_pdf_text():
+    file = input("Enter PDF file name: ")
+    reader = PdfReader(file)
+
+    text = ""
+    for page in reader.pages:
+        text += page.extract_text() or ""
+
+    with open("extracted_text.txt", "w", encoding="utf-8") as f:
+        f.write(text)
+
+    print("Text extracted to extracted_text.txt")
+
+
+#image tasks
+
+def resize_image():
+    file_input = input("Enter image file path (e.g., C:/Users/.../image.png): ").strip().strip('"').strip("'")
+
+    file_path = Path(file_input).expanduser()
+
+    if not file_path.exists():
+        print("File not found. Please check the path.")
+        return
+
+    try:
+        w = int(input("Enter new width in pixels (e.g., 800): "))
+        h = int(input("Enter new height in pixels (e.g., 600): "))
+    except ValueError:
+        print("Width and height must be numbers.")
+        return
+
+    img = Image.open(file_path)
+    img = img.resize((w, h))
+
+    output = "resized_" + file_path.name
+    img.save(output)
+
+    print(f"Image resized successfully and saved as {output}")
+
+
+def convert_image():
+    file = input("Enter image file name: ")
+    fmt = input("Convert to format (jpg/png/webp): ")
+
+    img = Image.open(file)
+    output = Path(file).stem + "." + fmt
+    img.save(output)
+
+    print(" Image converted!")
+
+
+# text functions
+
+def clean_text():
+    file = input("Enter text file name: ")
+
+    with open(file, "r", encoding="utf-8") as f:
+        text = f.read()
+
+    cleaned = re.sub(r"\s+", " ", text).strip()
+
+    with open("cleaned.txt", "w", encoding="utf-8") as f:
+        f.write(cleaned)
+
+    print("Cleaned text saved as cleaned.txt")
+
+
+def count_words():
+    file = input("Enter text file name: ")
+
+    with open(file, "r", encoding="utf-8") as f:
+        words = f.read().split()
+
+    counter = Counter(words)
+
+    print("\nTop 10 most common words:")
+    for word, count in counter.most_common(10):
+        print(word, ":", count)
+
+
+# main function
+
+def main():
+    while True:
+        print("\nAUTOMATION TOOL")
+        print("1. PDF Operations")
+        print("2. Image Operations")
+        print("3. Text Operations")
+        print("4. Exit")
+
+        choice = input("Choose an option: ")
+
+        if choice == "1":
+            print("\nPDF OPTIONS")
+            print("1. Merge PDFs")
+            print("2. Split PDF")
+            print("3. Extract Text from PDF")
+
+            pdf_choice = input("Choose: ")
+
+            if pdf_choice == "1":
+                merge_pdfs()
+            elif pdf_choice == "2":
+                split_pdf()
+            elif pdf_choice == "3":
+                extract_pdf_text()
+
+        elif choice == "2":
+            print("\nIMAGE OPTIONS")
+            print("1. Resize Image")
+            print("2. Convert Image Format")
+
+            img_choice = input("Choose: ")
+
+            if img_choice == "1":
+                resize_image()
+            elif img_choice == "2":
+                convert_image()
+
+        elif choice == "3":
+            print("\nTEXT OPTIONS")
+            print("1. Clean Text")
+            print("2. Word Count")
+
+            txt_choice = input("Choose: ")
+
+            if txt_choice == "1":
+                clean_text()
+            elif txt_choice == "2":
+                count_words()
+
+        elif choice == "4":
+            print("Exiting program. Goodbye!")
+            break
+
+        else:
+            print("Invalid choice. Try again.")
+
+
+if __name__ == "__main__":
+    main()
